@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>10 заданий по компьютерной грамотности (офлайн)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121a33; --text:#eef2ff; --muted:#aab3d6;
+      --border: rgba(255,255,255,.10);
+      --good: rgba(100,255,171,.16);
+      --warn: rgba(255,214,102,.16);
+      --bad: rgba(255,99,132,.16);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      min-height:100vh; padding:18px; color:var(--text);
+      background: radial-gradient(1200px 800px at 30% 20%, #1b2a6e 0%, var(--bg) 55%, #050814 100%);
+      display:grid; place-items:center;
+    }
+    .app{width:min(1280px,100%); display:grid; gap:14px; grid-template-columns:380px 1fr;}
+    @media (max-width: 1000px){ .app{grid-template-columns:1fr;} }
+
+    .card{
+      background: color-mix(in oklab, var(--panel), black 15%);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      box-shadow:0 20px 50px rgba(0,0,0,.35);
+      padding:14px;
+    }
+    h1{margin:0 0 8px; font-size:20px}
+    h2{margin:0 0 6px; font-size:18px}
+    .muted{color:var(--muted); font-size:13px; line-height:1.4}
+
+    .nav{display:grid; gap:10px; margin-top:12px}
+    .nav button{
+      width:100%; text-align:left;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:12px 12px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:800;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+    }
+    .nav button:hover{background:rgba(255,255,255,.10)}
+    .nav button:active{transform: translateY(1px) scale(.99)}
+    .nav button.active{background: rgba(255, 214, 102, .16); border-color: rgba(255, 214, 102, .35);}
+
+    .pillRow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      font-size:12px; color:var(--muted);
+    }
+    .pill.good{background: var(--good); color: var(--text)}
+    .pill.warn{background: var(--warn); color: var(--text)}
+    .pill.bad{background: var(--bad); color: var(--text)}
+
+    .topRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    button, select, input{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:700;
+    }
+    button{cursor:pointer}
+    button.primary{background:rgba(255, 214, 102, .16); border-color:rgba(255, 214, 102, .35)}
+    button.danger{background:rgba(255, 99, 132, .14); border-color:rgba(255, 99, 132, .35)}
+    input{outline:none}
+
+    .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+    .stat{
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px; padding:10px;
+    }
+    .stat b{display:block; font-size:18px; margin-top:4px}
+
+    .stage{display:none}
+    .stage.show{display:block}
+
+    .field{
+      height:520px;
+      background: radial-gradient(800px 520px at 70% 30%, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:18px;
+      overflow:hidden;
+      position:relative;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    @media (max-width:1000px){ .field{height:440px;} }
+
+    /* Shared UI bits */
+    .quote{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      font-weight:800;
+      line-height:1.4;
+    }
+    .msg{min-height:20px; color:var(--muted); font-size:13px}
+
+    /* Task 1 + 2 targets */
+    .target{
+      position:absolute;
+      width:96px; height:96px;
+      border-radius:26px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.18);
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.32), rgba(255,255,255,.10));
+      box-shadow:0 18px 45px rgba(0,0,0,.35);
+      font-size:38px;
+      cursor:pointer;
+    }
+
+    /* Drag zones + chips */
+    .dragWrap{display:grid; gap:12px; grid-template-columns: 1fr 1fr; margin-top:14px}
+    @media (max-width: 860px){ .dragWrap{grid-template-columns:1fr} }
+    .bank, .dropzone{
+      min-height:260px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding:12px;
+    }
+    .bank h3, .dropzone h3{margin:0 0 10px; font-size:14px; color:var(--muted); font-weight:800}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      margin:6px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      cursor: grab;
+      user-select:none;
+      font-weight:800;
+    }
+    .chip:active{cursor:grabbing}
+    .dropzone.over{outline:2px dashed rgba(255,214,102,.55); outline-offset:-6px}
+    .done{background: rgba(100,255,171,.14)!important; border-color: rgba(100,255,171,.28)!important}
+
+    /* Hotkeys */
+    .kbdList{margin-top:14px; display:grid; gap:10px}
+    .kbdCard{
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding:12px;
+    }
+    .kbdKey{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:12px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      padding:2px 6px;
+      border-radius:8px;
+      display:inline-block;
+      margin-right:6px;
+    }
+
+    /* Typing */
+    .typeBox{
+      margin-top:14px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding:14px;
+      display:grid; gap:10px;
+    }
+    .goodChar{color: rgba(100,255,171,.95)}
+    .badChar{color: rgba(255,99,132,.95)}
+
+    /* Scroll task */
+    .scrollBox{
+      margin-top:14px;
+      height:360px;
+      overflow:auto;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding:12px;
+    }
+
+    /* Browser UI simulation */
+    .browser{
+      margin-top:14px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      overflow:hidden;
+    }
+    .bar{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      padding:10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+    }
+    .iconBtn{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      border-radius:14px;
+      padding:8px 10px;
+      cursor:pointer;
+      font-weight:900;
+    }
+    .addr{
+      flex:1;
+      min-width:180px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      border-radius:14px;
+      padding:8px 10px;
+      color: rgba(255,255,255,.85);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:12px;
+    }
+    .page{
+      padding:14px;
+      color: rgba(255,255,255,.88);
+      line-height:1.45;
+    }
+
+    /* Phishing */
+    .mail{
+      margin-top:14px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding:14px;
+      display:grid; gap:10px;
+    }
+    .mail .hdr{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+    .mail .from{color:var(--muted); font-size:13px}
+    .mail .subj{font-weight:900}
+    .mail .body{color:rgba(255,255,255,.88); line-height:1.45}
+  </style>
+</head>
+
+<body>
+<div class="app">
+  <!-- LEFT -->
+  <div class="card">
+    <h1>10 заданий по компьютерной грамотности</h1>
+    <div class="muted">
+      Всё офлайн. Эти задания тренируют конкретные навыки: мышь, двойной клик, перетаскивание,
+      клавиатуру, понимание файлов, безопасность, внимательность к инструкции.
+    </div>
+
+    <div class="pillRow">
+      <span class="pill good">урок</span>
+      <span class="pill warn">офлайн</span>
+      <span class="pill">детям</span>
+    </div>
+
+    <div class="nav" id="nav"></div>
+
+    <div class="muted" style="margin-top:12px">
+      Совет учителю: проси детей проговаривать действие (“я сделал двойной клик”, “я перетащил файл”, “я нажал Ctrl+F”).
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="card">
+    <!-- 1 -->
+    <div id="stage1" class="stage show">
+      <h2>1) Точный клик 🖱️</h2>
+      <div class="muted">Учит: точность мыши, аккуратность. Нажимай 🎯 и старайся не промахиваться.</div>
+      <div class="stats">
+        <div class="stat">Очки<b id="c1_score">0</b></div>
+        <div class="stat">Осталось<b id="c1_time">30</b></div>
+        <div class="stat">Промахи<b id="c1_miss">0</b></div>
+        <div class="stat">Точность<b id="c1_acc">100%</b></div>
+      </div>
+      <div class="topRow">
+        <select id="c1_size">
+          <option value="big" selected>Большая цель</option>
+          <option value="mid">Средняя</option>
+          <option value="small">Маленькая</option>
+        </select>
+        <select id="c1_dur">
+          <option value="20">20 сек</option>
+          <option value="30" selected>30 сек</option>
+          <option value="45">45 сек</option>
+        </select>
+        <button class="primary" id="c1_start">▶ Старт</button>
+        <button id="c1_pause">⏸ Пауза</button>
+        <button class="danger" id="c1_reset">↻ Сброс</button>
+      </div>
+      <div style="margin-top:14px">
+        <div class="field" id="c1_field">
+          <div class="target" id="c1_target" title="Кликни!">🎯</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div id="stage2" class="stage">
+      <h2>2) Двойной клик 🖱️🖱️</h2>
+      <div class="muted">Учит: двойной клик (как открыть папку/файл). Двойной клик по 📁. Одинарный — ошибка.</div>
+      <div class="stats">
+        <div class="stat">Открыто<b id="c2_open">0</b></div>
+        <div class="stat">Цель<b id="c2_goal">10</b></div>
+        <div class="stat">Ошибки<b id="c2_err">0</b></div>
+        <div class="stat">Осталось<b id="c2_time">30</b></div>
+      </div>
+      <div class="topRow">
+        <select id="c2_dur">
+          <option value="20">20 сек</option>
+          <option value="30" selected>30 сек</option>
+          <option value="45">45 сек</option>
+        </select>
+        <button class="primary" id="c2_start">▶ Старт</button>
+        <button id="c2_stop">⏹ Стоп</button>
+      </div>
+      <div style="margin-top:14px">
+        <div class="field" id="c2_field">
+          <div class="muted" style="position:absolute; top:12px; left:12px; right:12px">
+            Подсказка: двойной клик — это быстро “клик-клик”.
+          </div>
+          <div class="target" id="c2_folder" style="width:120px;height:120px;font-size:44px">📁</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div id="stage3" class="stage">
+      <h2>3) Перетаскивание: перенеси файлы 🧲</h2>
+      <div class="muted">Учит: drag & drop. Перетащи все “файлы” в папку “Готово”.</div>
+      <div class="stats">
+        <div class="stat">Готово<b id="c3_done">0/6</b></div>
+        <div class="stat">Ошибки<b id="c3_err">0</b></div>
+        <div class="stat">Подсказка<b id="c3_hint">—</b></div>
+        <div class="stat">Режим<b id="c3_mode">Drag</b></div>
+      </div>
+      <div class="dragWrap">
+        <div class="bank" id="c3_bank"><h3>Файлы</h3></div>
+        <div class="dropzone" id="c3_drop"><h3>Папка “Готово”</h3></div>
+      </div>
+      <div class="topRow">
+        <button class="primary" id="c3_new">🔁 Новое задание</button>
+        <button class="danger" id="c3_reset">↻ Сброс</button>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div id="stage4" class="stage">
+      <h2>4) Сортировка файлов по типу 📁</h2>
+      <div class="muted">Учит: расширения файлов (.jpg/.docx/.mp3) + перетаскивание.</div>
+      <div class="stats">
+        <div class="stat">Разложено<b id="c4_done">0/9</b></div>
+        <div class="stat">Ошибки<b id="c4_err">0</b></div>
+        <div class="stat">Подсказка<b id="c4_hint">смотри на .jpg/.pdf…</b></div>
+        <div class="stat">Режим<b id="c4_mode">Drag</b></div>
+      </div>
+      <div class="dragWrap" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="dropzone" id="c4_img"><h3>🖼️ Картинки</h3></div>
+        <div class="dropzone" id="c4_doc"><h3>📝 Документы</h3></div>
+        <div class="dropzone" id="c4_aud"><h3>🎵 Музыка</h3></div>
+      </div>
+      <div class="bank" id="c4_bank" style="margin-top:12px"><h3>Файлы</h3></div>
+      <div class="topRow">
+        <button class="primary" id="c4_new">🔁 Новые файлы</button>
+        <button class="danger" id="c4_reset">↻ Сброс</button>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div id="stage5" class="stage">
+      <h2>5) Горячие клавиши ⌨️ (урочный тренажёр)</h2>
+      <div class="muted">Учит: Ctrl/Cmd + полезные сочетания. Есть уровни и очки.</div>
+      <div class="stats">
+        <div class="stat">Прогресс<b id="c5_prog">0/0</b></div>
+        <div class="stat">Очки<b id="c5_points">0</b></div>
+        <div class="stat">Ошибки<b id="c5_err">0</b></div>
+        <div class="stat">Задание<b id="c5_task">—</b></div>
+      </div>
+      <div class="topRow">
+        <select id="c5_os">
+          <option value="win" selected>Windows (Ctrl)</option>
+          <option value="mac">Mac (Cmd)</option>
+        </select>
+        <select id="c5_level">
+          <option value="base" selected>База</option>
+          <option value="normal">Норм</option>
+          <option value="pro">Продвинутый</option>
+        </select>
+        <button class="primary" id="c5_start">▶ Начать</button>
+        <button id="c5_skip">⏭ Пропустить</button>
+        <button class="danger" id="c5_reset">↻ Сброс</button>
+      </div>
+
+      <div class="kbdList" id="c5_list"></div>
+
+      <div class="typeBox">
+        <div class="quote" id="c5_hintText">Нажми “Начать”. Потом выполни комбинацию на клавиатуре.</div>
+        <div class="muted" id="c5_tip">Подсказка будет показывать: что нажать и зачем это нужно.</div>
+      </div>
+
+      <div class="muted" style="margin-top:10px">
+        Если браузер “перехватил” сочетание (например Ctrl+S), просто нажми “Пропустить”.
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div id="stage6" class="stage">
+      <h2>6) Печатай без ошибок ⌨️</h2>
+      <div class="muted">Учит: печать, пробелы, пунктуация, внимательность.</div>
+      <div class="stats">
+        <div class="stat">Символы<b id="c6_chars">0</b></div>
+        <div class="stat">Ошибки<b id="c6_err">0</b></div>
+        <div class="stat">Точность<b id="c6_acc">100%</b></div>
+        <div class="stat">Статус<b id="c6_status">—</b></div>
+      </div>
+      <div class="topRow">
+        <button class="primary" id="c6_new">🔁 Новая фраза</button>
+        <button class="danger" id="c6_reset">↻ Сброс</button>
+      </div>
+
+      <div class="typeBox">
+        <div class="quote" id="c6_quote"></div>
+        <input id="c6_input" placeholder="Печатай сюда…"/>
+        <div class="quote" id="c6_preview"></div>
+        <div class="msg" id="c6_msg"></div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div id="stage7" class="stage">
+      <h2>7) Прокрутка и внимательность 🧠</h2>
+      <div class="muted">Учит: скролл мышкой/тачпадом + читать инструкцию до конца.</div>
+
+      <div class="stats">
+        <div class="stat">Найдено<b id="c7_found">0/3</b></div>
+        <div class="stat">Подсказка<b id="c7_hint">прокручивай вниз</b></div>
+        <div class="stat">Штраф<b id="c7_pen">0</b></div>
+        <div class="stat">Статус<b id="c7_status">—</b></div>
+      </div>
+
+      <div class="topRow">
+        <button class="primary" id="c7_start">▶ Начать</button>
+        <button class="danger" id="c7_reset">↻ Сброс</button>
+      </div>
+
+      <div class="scrollBox" id="c7_box">
+        <div class="muted">Инструкция: найди 3 секретных слова и нажми на них. Они спрятаны ниже.</div>
+        <p class="muted">(Дальше идёт “текст для прокрутки”)</p>
+        <div id="c7_lorem"></div>
+        <p style="margin-top:18px" class="muted">Подсказка: секретные слова выглядят как кнопки.</p>
+        <div style="height:28px"></div>
+        <button id="c7_word1" class="iconBtn">СЕКРЕТ-1</button>
+        <div style="height:480px"></div>
+        <button id="c7_word2" class="iconBtn">СЕКРЕТ-2</button>
+        <div style="height:520px"></div>
+        <button id="c7_word3" class="iconBtn">СЕКРЕТ-3</button>
+        <div style="height:240px"></div>
+        <p class="muted">Конец. Если дошли сюда — вы молодцы 🙂</p>
+      </div>
+
+      <div class="muted" style="margin-top:10px">
+        Правило: пока не нажал “Начать”, слова не засчитываются (чтобы дети не тыкали заранее).
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div id="stage8" class="stage">
+      <h2>8) Скриншоты: выбери правильные клавиши 📸</h2>
+      <div class="muted">Учит: что такое скриншот и какие клавиши часто используют.</div>
+
+      <div class="stats">
+        <div class="stat">Вопрос<b id="c8_q">1/6</b></div>
+        <div class="stat">Верно<b id="c8_ok">0</b></div>
+        <div class="stat">Ошибки<b id="c8_err">0</b></div>
+        <div class="stat">Рекорд<b id="c8_best">—</b></div>
+      </div>
+
+      <div class="typeBox">
+        <div class="quote" id="c8_text"></div>
+        <div class="topRow" id="c8_opts"></div>
+        <div class="msg" id="c8_msg"></div>
+      </div>
+
+      <div class="topRow">
+        <button class="primary" id="c8_next">➡️ Следующий</button>
+        <button class="danger" id="c8_reset">↻ Сброс</button>
+      </div>
+
+      <div class="muted" style="margin-top:10px">
+        Это “учебная викторина”, она не делает реальный скриншот — только учит понимать комбинации.
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div id="stage9" class="stage">
+      <h2>9) Панель браузера: найди кнопку 🔎</h2>
+      <div class="muted">Учит: “Назад”, “Обновить”, “Домой”, адресная строка.</div>
+
+      <div class="stats">
+        <div class="stat">Задание<b id="c9_task">—</b></div>
+        <div class="stat">Верно<b id="c9_ok">0</b></div>
+        <div class="stat">Ошибки<b id="c9_err">0</b></div>
+        <div class="stat">Прогресс<b id="c9_prog">0/8</b></div>
+      </div>
+
+      <div class="topRow">
+        <button class="primary" id="c9_start">▶ Начать</button>
+        <button id="c9_next">➡️ Дальше</button>
+        <button class="danger" id="c9_reset">↻ Сброс</button>
+      </div>
+
+      <div class="browser" id="c9_browser">
+        <div class="bar">
+          <button class="iconBtn" id="c9_back" title="Назад">⬅</button>
+          <button class="iconBtn" id="c9_fwd" title="Вперёд">➡</button>
+          <button class="iconBtn" id="c9_reload" title="Обновить">⟳</button>
+          <button class="iconBtn" id="c9_home" title="Домой">⌂</button>
+          <div class="addr" id="c9_addr">https://example.local/lesson</div>
+          <button class="iconBtn" id="c9_tabs" title="Вкладки">▢▢</button>
+        </div>
+        <div class="page">
+          Представь, что это браузер. Учитель говорит: “Нажми назад” или “Кликни по адресной строке”.
+          Ты просто выполняешь задания сверху.
+        </div>
+      </div>
+
+      <div class="msg" id="c9_msg" style="margin-top:10px"></div>
+    </div>
+
+    <!-- 10 -->
+    <div id="stage10" class="stage">
+      <h2>10) Антифишинг 🛡️</h2>
+      <div class="muted">Учит: замечать “срочно”, просьбы пароля/кода, странные адреса.</div>
+
+      <div class="stats">
+        <div class="stat">Верно<b id="c10_ok">0</b></div>
+        <div class="stat">Ошибки<b id="c10_err">0</b></div>
+        <div class="stat">Письмо<b id="c10_n">1/6</b></div>
+        <div class="stat">Статус<b id="c10_status">—</b></div>
+      </div>
+
+      <div class="mail" id="c10_mail"></div>
+
+      <div class="topRow">
+        <button class="primary" id="c10_safe">✅ Безопасно</button>
+        <button class="danger" id="c10_phish">⚠️ Подозрительно</button>
+        <button id="c10_next">➡️ Дальше</button>
+        <button class="danger" id="c10_reset">↻ Сброс</button>
+      </div>
+
+      <div class="msg" id="c10_explain" style="margin-top:10px"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* =========================
+   NAV
+   ========================= */
+const navEl = document.getElementById('nav');
+const stageCount = 10;
+const stages = Array.from({length: stageCount}, (_,i)=>document.getElementById('stage'+(i+1)));
+const titles = [
+  "1) 🖱️ Точный клик",
+  "2) 🖱️🖱️ Двойной клик",
+  "3) 🧲 Перетаскивание",
+  "4) 📁 Сортировка файлов",
+  "5) ⌨️ Горячие клавиши",
+  "6) ⌨️ Печать без ошибок",
+  "7) 🧠 Скролл и внимание",
+  "8) 📸 Скриншоты (викторина)",
+  "9) 🔎 Панель браузера",
+  "10) 🛡️ Антифишинг",
+];
+
+const navBtns = titles.map((t, i)=>{
+  const b = document.createElement('button');
+  b.textContent = t;
+  if(i===0) b.classList.add('active');
+  b.addEventListener('click', ()=>showStage(i));
+  navEl.appendChild(b);
+  return b;
+});
+
+function stopAll(){
+  Click1.stop(true);
+  Dbl2.stop(true);
+  Hotkeys5.stop(true);
+  Scroll7.stop(true);
+  Browser9.stop(true);
+}
+
+function showStage(i){
+  stopAll();
+  stages.forEach(s=>s.classList.remove('show'));
+  navBtns.forEach(b=>b.classList.remove('active'));
+  stages[i].classList.add('show');
+  navBtns[i].classList.add('active');
+}
+
+/* =========================
+   1) CLICK
+   ========================= */
+const Click1 = (() => {
+  const field = document.getElementById('c1_field');
+  const target = document.getElementById('c1_target');
+  const scoreEl = document.getElementById('c1_score');
+  const timeEl  = document.getElementById('c1_time');
+  const missEl  = document.getElementById('c1_miss');
+  const accEl   = document.getElementById('c1_acc');
+  const sizeEl  = document.getElementById('c1_size');
+  const durEl   = document.getElementById('c1_dur');
+  const startBtn= document.getElementById('c1_start');
+  const pauseBtn= document.getElementById('c1_pause');
+  const resetBtn= document.getElementById('c1_reset');
+
+  const SIZE = { big: 110, mid: 90, small: 72 };
+  let running=false, paused=false, t=30, score=0, hits=0, miss=0;
+  let tick=null, move=null;
+
+  function ui(){
+    scoreEl.textContent = score;
+    timeEl.textContent = t;
+    missEl.textContent = miss;
+    const total = hits + miss;
+    const acc = total===0 ? 100 : Math.round(hits/total*100);
+    accEl.textContent = acc + "%";
+  }
+  function pos(){
+    const rect = field.getBoundingClientRect();
+    const s = SIZE[sizeEl.value] || SIZE.big;
+    target.style.width = s+"px"; target.style.height = s+"px";
+    const pad=10;
+    const x = Math.random()*(rect.width - s - pad*2)+pad;
+    const y = Math.random()*(rect.height - s - pad*2)+pad;
+    target.style.left = x+"px";
+    target.style.top  = y+"px";
+  }
+  function start(){
+    if(running) return;
+    running=true; paused=false;
+    score=0; hits=0; miss=0;
+    t = parseInt(durEl.value,10)||30;
+    ui(); pos();
+    tick=setInterval(()=>{
+      if(!running || paused) return;
+      t--; ui();
+      if(t<=0){ stop(false); alert(`Готово! 🎉\nОчки: ${score}\nТочность: ${accEl.textContent}`); }
+    },1000);
+    move=setInterval(()=>{
+      if(!running || paused) return;
+      pos();
+    }, 950);
+  }
+  function togglePause(){ if(running) paused=!paused; }
+  function reset(){
+    stop(true);
+    score=0; hits=0; miss=0;
+    t=parseInt(durEl.value,10)||30;
+    ui(); pos();
+  }
+  function stop(silent){
+    running=false; paused=false;
+    if(tick){clearInterval(tick); tick=null;}
+    if(move){clearInterval(move); move=null;}
+    if(!silent) ui();
+  }
+
+  target.addEventListener('click', (e)=>{
+    if(!running || paused) return;
+    hits++; score += 10;
+    ui(); pos();
+    e.stopPropagation();
+  });
+  field.addEventListener('click', (e)=>{
+    if(!running || paused) return;
+    if(e.target === target || target.contains(e.target)) return;
+    miss++; ui();
+  });
+
+  startBtn.addEventListener('click', start);
+  pauseBtn.addEventListener('click', togglePause);
+  resetBtn.addEventListener('click', reset);
+
+  reset();
+  return { start, stop, reset };
+})();
+
+/* =========================
+   2) DOUBLE CLICK
+   ========================= */
+const Dbl2 = (() => {
+  const field = document.getElementById('c2_field');
+  const folder = document.getElementById('c2_folder');
+  const openEl = document.getElementById('c2_open');
+  const goalEl = document.getElementById('c2_goal');
+  const errEl  = document.getElementById('c2_err');
+  const timeEl = document.getElementById('c2_time');
+  const durEl  = document.getElementById('c2_dur');
+  const startBtn = document.getElementById('c2_start');
+  const stopBtn  = document.getElementById('c2_stop');
+
+  let running=false, t=30, open=0, err=0;
+  let tick=null;
+  const goal=10;
+  goalEl.textContent = goal;
+
+  function ui(){ openEl.textContent=open; errEl.textContent=err; timeEl.textContent=t; }
+  function pos(){
+    const rect = field.getBoundingClientRect();
+    const s = 120;
+    const pad=10;
+    const x = Math.random()*(rect.width - s - pad*2)+pad;
+    const y = Math.random()*(rect.height - s - pad*2)+pad;
+    folder.style.left = x+"px"; folder.style.top = y+"px";
+  }
+  function start(){
+    if(running) return;
+    running=true; open=0; err=0; t=parseInt(durEl.value,10)||30;
+    ui(); pos();
+    tick=setInterval(()=>{
+      if(!running) return;
+      t--; ui();
+      if(t<=0){ finish(); }
+    },1000);
+  }
+  function finish(){
+    stop(true);
+    const ok = open>=goal;
+    alert(ok ? `Отлично! 🎉\nОткрыто: ${open}\nОшибки: ${err}` : `Время вышло ⏱️\nОткрыто: ${open}/${goal}\nОшибки: ${err}`);
+  }
+  function stop(silent){
+    running=false;
+    if(tick){clearInterval(tick); tick=null;}
+    if(!silent) ui();
+  }
+
+  folder.addEventListener('dblclick', (e)=>{
+    if(!running) return;
+    open++; ui(); pos();
+    e.stopPropagation();
+    if(open>=goal){ finish(); }
+  });
+
+  folder.addEventListener('click', (e)=>{
+    if(!running) return;
+    err++; ui();
+    e.stopPropagation();
+  });
+
+  startBtn.addEventListener('click', start);
+  stopBtn.addEventListener('click', ()=>stop(false));
+
+  ui();
+  return { start, stop };
+})();
+
+/* =========================
+   3) DRAG BASIC
+   ========================= */
+(() => {
+  const bank = document.getElementById('c3_bank');
+  const drop = document.getElementById('c3_drop');
+  const doneEl = document.getElementById('c3_done');
+  const errEl  = document.getElementById('c3_err');
+  const hintEl = document.getElementById('c3_hint');
+  const newBtn = document.getElementById('c3_new');
+  const resetBtn = document.getElementById('c3_reset');
+
+  let done=0, err=0;
+  const items = [
+    "🖼️ картинка.jpg","📝 документ.docx","🎵 музыка.mp3","📄 отчёт.pdf","🗂️ папка","🧾 чек.png"
+  ];
+
+  function ui(){ doneEl.textContent = `${done}/6`; errEl.textContent=err; }
+  function build(){
+    bank.innerHTML = `<h3>Файлы</h3>`;
+    drop.innerHTML = `<h3>Папка “Готово”</h3>`;
+    done=0; err=0; ui();
+    hintEl.textContent = "Перетащи любой файл в папку “Готово”";
+    items.slice().sort(()=>Math.random()-0.5).forEach((t, i)=>{
+      const chip=document.createElement('div');
+      chip.className="chip";
+      chip.textContent=t;
+      chip.draggable=true;
+      chip.dataset.idx=String(i);
+      chip.addEventListener('dragstart', (e)=>{
+        e.dataTransfer.setData('text/plain', chip.textContent);
+        hintEl.textContent = "Тащи и отпускай в правый блок";
+      });
+      bank.appendChild(chip);
+    });
+  }
+
+  drop.addEventListener('dragover', (e)=>{ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', ()=> drop.classList.remove('over'));
+  drop.addEventListener('drop', (e)=>{
+    e.preventDefault();
+    drop.classList.remove('over');
+    const text = e.dataTransfer.getData('text/plain');
+    const chip = Array.from(bank.querySelectorAll('.chip')).find(x=>x.textContent===text);
+    if(!chip) return;
+    chip.classList.add('done'); chip.draggable=false;
+    drop.appendChild(chip);
+    done++; ui();
+    hintEl.textContent = done===6 ? "Готово! 🎉" : "Отлично! Ещё…";
+  });
+
+  bank.addEventListener('drop', ()=>{ err++; ui(); });
+
+  newBtn.addEventListener('click', build);
+  resetBtn.addEventListener('click', build);
+
+  build();
+})();
+
+/* =========================
+   4) FILE SORT
+   ========================= */
+(() => {
+  const bank = document.getElementById('c4_bank');
+  const imgZ = document.getElementById('c4_img');
+  const docZ = document.getElementById('c4_doc');
+  const audZ = document.getElementById('c4_aud');
+  const doneEl=document.getElementById('c4_done');
+  const errEl=document.getElementById('c4_err');
+  const newBtn=document.getElementById('c4_new');
+  const resetBtn=document.getElementById('c4_reset');
+
+  const files = [
+    {n:"photo.jpg", t:"img"},
+    {n:"cat.png", t:"img"},
+    {n:"holiday.webp", t:"img"},
+    {n:"homework.docx", t:"doc"},
+    {n:"notes.txt", t:"doc"},
+    {n:"report.pdf", t:"doc"},
+    {n:"song.mp3", t:"aud"},
+    {n:"audio.wav", t:"aud"},
+    {n:"voice.m4a", t:"aud"},
+  ];
+  let done=0, err=0;
+
+  function ui(){ doneEl.textContent=`${done}/9`; errEl.textContent=err; }
+  function clearZones(){
+    [imgZ, docZ, audZ].forEach(z => z.querySelectorAll('.chip').forEach(x=>x.remove()));
+  }
+
+  function build(){
+    bank.innerHTML = `<h3>Файлы</h3>`;
+    clearZones();
+    done=0; err=0; ui();
+
+    const deck = files.slice().sort(()=>Math.random()-0.5);
+    deck.forEach((f)=>{
+      const chip=document.createElement('div');
+      chip.className="chip";
+      chip.textContent = "📄 " + f.n;
+      chip.draggable=true;
+      chip.dataset.type=f.t;
+      chip.addEventListener('dragstart', (e)=>{
+        e.dataTransfer.setData('text/plain', JSON.stringify(f));
+      });
+      bank.appendChild(chip);
+    });
+  }
+
+  function makeDrop(zone, type){
+    zone.addEventListener('dragover',(e)=>{e.preventDefault(); zone.classList.add('over');});
+    zone.addEventListener('dragleave',()=> zone.classList.remove('over'));
+    zone.addEventListener('drop',(e)=>{
+      e.preventDefault();
+      zone.classList.remove('over');
+      const data = e.dataTransfer.getData('text/plain');
+      if(!data) return;
+      const obj = JSON.parse(data);
+
+      const chip = Array.from(bank.querySelectorAll('.chip')).find(x => x.textContent.includes(obj.n));
+      if(!chip) return;
+
+      if(obj.t === type){
+        chip.classList.add('done'); chip.draggable=false;
+        zone.appendChild(chip);
+        done++; ui();
+        if(done===9) alert("Готово! 🎉 Все файлы разложены правильно.");
+      }else{
+        err++; ui();
+      }
+    });
+  }
+
+  makeDrop(imgZ, "img");
+  makeDrop(docZ, "doc");
+  makeDrop(audZ, "aud");
+
+  newBtn.addEventListener('click', build);
+  resetBtn.addEventListener('click', build);
+
+  build();
+})();
+
+/* =========================
+   5) HOTKEYS (improved)
+   ========================= */
+const Hotkeys5 = (() => {
+  const list = document.getElementById('c5_list');
+  const progEl = document.getElementById('c5_prog');
+  const pointsEl = document.getElementById('c5_points');
+  const errEl  = document.getElementById('c5_err');
+  const taskEl = document.getElementById('c5_task');
+  const hintText = document.getElementById('c5_hintText');
+  const tipEl = document.getElementById('c5_tip');
+  const osEl  = document.getElementById('c5_os');
+  const levelEl = document.getElementById('c5_level');
+  const startBtn = document.getElementById('c5_start');
+  const resetBtn = document.getElementById('c5_reset');
+  const skipBtn  = document.getElementById('c5_skip');
+
+  let running = false;
+  let idx = 0;
+  let points = 0;
+  let err = 0;
+  const pressed = new Set();
+
+  const TASKS = {
+    base: [
+      { name:"Копировать", why:"Скопировать текст/файл.", win:["Control","c"], mac:["Meta","c"] },
+      { name:"Вставить", why:"Вставить скопированное.", win:["Control","v"], mac:["Meta","v"] },
+      { name:"Выделить всё", why:"Выделить весь текст.", win:["Control","a"], mac:["Meta","a"] },
+      { name:"Найти", why:"Найти слово на странице.", win:["Control","f"], mac:["Meta","f"] },
+    ],
+    normal: [
+      { name:"Отменить", why:"Вернуть назад действие.", win:["Control","z"], mac:["Meta","z"] },
+      { name:"Повторить", why:"Повторить/вернуть отмену.", win:["Control","y"], mac:["Meta","Shift","z"] },
+      { name:"Новая вкладка", why:"Открыть новую вкладку.", win:["Control","t"], mac:["Meta","t"] },
+      { name:"Закрыть вкладку", why:"Закрыть текущую вкладку.", win:["Control","w"], mac:["Meta","w"] },
+    ],
+    pro: [
+      { name:"Обновить страницу", why:"Обновить страницу (если зависло).", win:["Control","r"], mac:["Meta","r"] },
+      { name:"Переключить вкладку", why:"Прыгать по вкладкам.", win:["Control","Tab"], mac:["Control","Tab"] },
+      { name:"Сохранить", why:"Во многих программах сохраняет файл.", win:["Control","s"], mac:["Meta","s"] },
+      { name:"Поиск", why:"Ещё раз тренируем Ctrl/Cmd+F.", win:["Control","f"], mac:["Meta","f"] },
+    ]
+  };
+
+  function normalizeKey(e){
+    if(e.key === "Control") return "Control";
+    if(e.key === "Meta") return "Meta";
+    if(e.key === "Shift") return "Shift";
+    if(e.key === "Alt") return "Alt";
+    if(e.key === "Tab") return "Tab";
+    if(e.key.length === 1) return e.key.toLowerCase();
+    return e.key;
+  }
+
+  function kbd(keys){
+    return keys.map(k=>{
+      const label = (k==="Meta") ? "Cmd" : k;
+      return `<span class="kbdKey">${label}</span>`;
+    }).join("");
+  }
+
+  function pack(){ return TASKS[levelEl.value] || TASKS.base; }
+
+  function renderList(){
+    const p = pack();
+    list.innerHTML = "";
+    p.forEach(t=>{
+      const keys = osEl.value==="mac" ? t.mac : t.win;
+      const card = document.createElement('div');
+      card.className = "kbdCard";
+      card.innerHTML = `<div style="font-weight:900;margin-bottom:6px">${t.name}</div>
+        <div class="muted">Комбинация: ${kbd(keys)}<br>Зачем: ${t.why}</div>`;
+      list.appendChild(card);
+    });
+  }
+
+  function ui(){
+    const p = pack();
+    progEl.textContent = running ? `${idx+1}/${p.length}` : `0/${p.length}`;
+    pointsEl.textContent = points;
+    errEl.textContent = err;
+
+    if(!running){
+      taskEl.textContent = "—";
+      hintText.textContent = "Нажми “Начать”. Потом выполни комбинацию на клавиатуре.";
+      tipEl.textContent = "Подсказка будет показывать: что нажать и зачем это нужно.";
+      return;
+    }
+
+    const t = p[idx];
+    const keys = osEl.value==="mac" ? t.mac : t.win;
+
+    taskEl.textContent = t.name;
+    hintText.innerHTML = `Задание: <b>${t.name}</b> → ${kbd(keys)}`;
+    tipEl.textContent = "Зачем: " + t.why;
+  }
+
+  function start(){
+    running = true;
+    idx = 0; points = 0; err = 0;
+    pressed.clear();
+    renderList();
+    ui();
+  }
+
+  function stop(silent){
+    running = false;
+    pressed.clear();
+    if(!silent) ui();
+  }
+
+  function reset(){
+    stop(true);
+    points=0; err=0; idx=0;
+    renderList();
+    ui();
+  }
+
+  function next(){
+    const p = pack();
+    idx++;
+    if(idx >= p.length){
+      running=false;
+      alert(`Готово! 🎉\nОчки: ${points}\nОшибки: ${err}\nУровень: ${levelEl.options[levelEl.selectedIndex].text}`);
+      ui();
+      return;
+    }
+    pressed.clear();
+    ui();
+  }
+
+  function expectKeys(task){
+    const keys = osEl.value==="mac" ? task.mac : task.win;
+    return keys.map(k => (k.length === 1 ? k.toLowerCase() : k));
+  }
+
+  window.addEventListener('keydown', (e)=>{
+    if(!document.getElementById('stage5').classList.contains('show')) return;
+    if(!running) return;
+
+    const key = normalizeKey(e);
+    pressed.add(key);
+
+    const t = pack()[idx];
+    const exp = expectKeys(t);
+
+    // попытаться предотвратить стандартные действия (частично)
+    if((pressed.has("Control") || pressed.has("Meta")) && ["s","p","w","t","r","f","a","c","v","z","y"].includes(key)){
+      e.preventDefault();
+    }
+
+    const okNow = exp.every(k => pressed.has(k));
+    if(okNow){
+      points += 10;
+      hintText.innerHTML = `✅ Верно! <b>${t.name}</b> выполнено. +10`;
+      setTimeout(()=> next(), 450);
+    } else {
+      ui();
+    }
+  });
+
+  window.addEventListener('keyup', (e)=>{
+    pressed.delete(normalizeKey(e));
+  });
+
+  startBtn.addEventListener('click', start);
+  resetBtn.addEventListener('click', reset);
+  skipBtn.addEventListener('click', ()=>{
+    if(!running) return;
+    hintText.textContent = "Пропущено. Переходим дальше…";
+    setTimeout(()=> next(), 250);
+  });
+
+  osEl.addEventListener('change', ()=>{ renderList(); ui(); });
+  levelEl.addEventListener('change', ()=>{ renderList(); ui(); });
+
+  renderList();
+  ui();
+  return { start, stop, reset };
+})();
+
+/* =========================
+   6) TYPING ACCURACY
+   ========================= */
+(() => {
+  const quoteEl = document.getElementById('c6_quote');
+  const inputEl = document.getElementById('c6_input');
+  const previewEl = document.getElementById('c6_preview');
+  const msgEl = document.getElementById('c6_msg');
+
+  const charsEl = document.getElementById('c6_chars');
+  const errEl = document.getElementById('c6_err');
+  const accEl = document.getElementById('c6_acc');
+  const statusEl = document.getElementById('c6_status');
+
+  const newBtn = document.getElementById('c6_new');
+  const resetBtn = document.getElementById('c6_reset');
+
+  const PHRASES = [
+    "Я умею пользоваться компьютером.",
+    "Нажми Ctrl+F и найди слово.",
+    "Папка — это место для файлов.",
+    "Пароль нельзя никому говорить!",
+    "Я печатаю аккуратно и без ошибок."
+  ];
+
+  let phrase = "";
+  let errors = 0;
+
+  function pick(){
+    phrase = PHRASES[Math.floor(Math.random()*PHRASES.length)];
+    inputEl.value = "";
+    errors = 0;
+    render();
+    statusEl.textContent = "Печатай";
+    msgEl.textContent = "Совет: пробелы тоже важны 🙂";
+    inputEl.focus();
+  }
+
+  function render(){
+    quoteEl.textContent = phrase;
+
+    const typed = inputEl.value;
+    let html = "";
+    errors = 0;
+
+    for(let i=0;i<phrase.length;i++){
+      const expected = phrase[i];
+      const got = typed[i];
+
+      if(got === undefined){
+        html += `<span style="opacity:.55">${expected}</span>`;
+      } else if(got === expected){
+        html += `<span class="goodChar">${expected}</span>`;
+      } else {
+        errors++;
+        html += `<span class="badChar">${expected}</span>`;
+      }
+    }
+
+    previewEl.innerHTML = html;
+
+    const totalTyped = typed.length;
+    const total = Math.max(phrase.length, 1);
+    const acc = Math.max(0, Math.round(((total - errors) / total) * 100));
+
+    charsEl.textContent = totalTyped;
+    errEl.textContent = errors;
+    accEl.textContent = acc + "%";
+
+    if(typed === phrase){
+      statusEl.textContent = "Готово";
+      msgEl.textContent = "✅ Отлично! Нажми “Новая фраза”, чтобы продолжить.";
+    }
+  }
+
+  inputEl.addEventListener('input', render);
+  newBtn.addEventListener('click', pick);
+  resetBtn.addEventListener('click', pick);
+
+  pick();
+})();
+
+/* =========================
+   7) SCROLL + ATTENTION
+   ========================= */
+const Scroll7 = (() => {
+  const box = document.getElementById('c7_box');
+  const foundEl = document.getElementById('c7_found');
+  const hintEl = document.getElementById('c7_hint');
+  const penEl = document.getElementById('c7_pen');
+  const statusEl = document.getElementById('c7_status');
+  const startBtn = document.getElementById('c7_start');
+  const resetBtn = document.getElementById('c7_reset');
+
+  const word1 = document.getElementById('c7_word1');
+  const word2 = document.getElementById('c7_word2');
+  const word3 = document.getElementById('c7_word3');
+  const lorem = document.getElementById('c7_lorem');
+
+  let started=false, found=0, penalty=0;
+
+  function fillLorem(){
+    const parts = [
+      "Компьютерная грамотность — это привычка внимательно читать и понимать, что происходит на экране.",
+      "Если что-то непонятно — лучше остановиться и спросить, чем нажать случайно не туда.",
+      "Прокрутка колёсиком мыши или двумя пальцами на тачпаде помогает читать длинные страницы.",
+      "Иногда самое важное слово находится внизу. Поэтому нужно уметь прокручивать страницу спокойно.",
+    ];
+    let out="";
+    for(let i=0;i<14;i++){
+      out += `<p class="muted">${parts[i%parts.length]}</p>`;
+    }
+    lorem.innerHTML = out;
+  }
+
+  function ui(){
+    foundEl.textContent = `${found}/3`;
+    penEl.textContent = String(penalty);
+    statusEl.textContent = started ? "Идёт" : "Ожидание";
+  }
+
+  function reset(){
+    started=false; found=0; penalty=0;
+    hintEl.textContent = "нажми “Начать”";
+    ui();
+    box.scrollTop = 0;
+    [word1,word2,word3].forEach(w=>{
+      w.disabled=false;
+      w.style.opacity="1";
+    });
+  }
+
+  function start(){
+    started=true;
+    hintEl.textContent = "прокручивай вниз и ищи слова";
+    ui();
+  }
+
+  function hit(btn){
+    if(!started){
+      penalty++;
+      ui();
+      hintEl.textContent = "Сначала нажми “Начать” 🙂";
+      return;
+    }
+    if(btn.disabled) return;
+    btn.disabled=true;
+    btn.style.opacity=".45";
+    found++;
+    ui();
+    hintEl.textContent = "Отлично! Ещё…";
+    if(found===3){
+      statusEl.textContent = "Готово";
+      hintEl.textContent = "✅ Все слова найдены!";
+      alert(`Готово! 🎉\nНайдено: 3/3\nШтраф: ${penalty}`);
+    }
+  }
+
+  word1.addEventListener('click', ()=>hit(word1));
+  word2.addEventListener('click', ()=>hit(word2));
+  word3.addEventListener('click', ()=>hit(word3));
+  startBtn.addEventListener('click', start);
+  resetBtn.addEventListener('click', reset);
+
+  fillLorem();
+  reset();
+  return { stop: (silent)=>{ started=false; if(!silent) ui(); }, reset };
+})();
+
+/* =========================
+   8) SCREENSHOT QUIZ
+   ========================= */
+(() => {
+  const qEl = document.getElementById('c8_q');
+  const okEl = document.getElementById('c8_ok');
+  const errEl = document.getElementById('c8_err');
+  const bestEl = document.getElementById('c8_best');
+  const textEl = document.getElementById('c8_text');
+  const optsEl = document.getElementById('c8_opts');
+  const msgEl  = document.getElementById('c8_msg');
+  const nextBtn= document.getElementById('c8_next');
+  const resetBtn= document.getElementById('c8_reset');
+
+  const KEY = "quiz_screenshot_best";
+  let i=0, ok=0, err=0, answered=false;
+
+  const Q = [
+    { q:"Сделать скриншот всего экрана (часто на Windows).", a:"Print Screen", opts:["Print Screen","Ctrl+C","Alt+F4","Ctrl+Z"] },
+    { q:"Скриншот активного окна (часто на Windows).", a:"Alt + Print Screen", opts:["Alt + Print Screen","Ctrl + V","Shift + Tab","Win + R"] },
+    { q:"Инструмент для области экрана (часто на Windows 10/11).", a:"Win + Shift + S", opts:["Win + Shift + S","Ctrl + Shift + N","Ctrl + Tab","Win + E"] },
+    { q:"На Mac: сделать скриншот области.", a:"Cmd + Shift + 4", opts:["Cmd + Shift + 4","Cmd + C","Cmd + Q","Cmd + Z"] },
+    { q:"На Mac: скриншот всего экрана.", a:"Cmd + Shift + 3", opts:["Cmd + Shift + 3","Cmd + S","Cmd + W","Cmd + F"] },
+    { q:"Что делать после скриншота? (общая идея)", a:"Сохранить/вставить в документ", opts:["Сохранить/вставить в документ","Сказать пароль","Удалить систему","Выключить интернет"] },
+  ];
+
+  function loadBest(){
+    const v = localStorage.getItem(KEY);
+    bestEl.textContent = v ? v : "—";
+  }
+  function saveBest(){
+    const prev = Number(localStorage.getItem(KEY) || "0");
+    if(ok > prev){
+      localStorage.setItem(KEY, String(ok));
+      loadBest();
+    }
+  }
+
+  function render(){
+    const item = Q[i];
+    qEl.textContent = `${i+1}/${Q.length}`;
+    okEl.textContent = ok;
+    errEl.textContent = err;
+    textEl.textContent = item.q;
+    msgEl.textContent = "Выбери правильный вариант.";
+    answered=false;
+
+    optsEl.innerHTML = "";
+    item.opts.slice().sort(()=>Math.random()-0.5).forEach(opt=>{
+      const b = document.createElement('button');
+      b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        if(answered) return;
+        answered=true;
+        if(opt === item.a){
+          ok++; msgEl.textContent = "✅ Верно!";
+        }else{
+          err++; msgEl.textContent = `❌ Неа. Правильный ответ: ${item.a}`;
+        }
+        okEl.textContent = ok;
+        errEl.textContent = err;
+        saveBest();
+      });
+      optsEl.appendChild(b);
+    });
+  }
+
+  function next(){
+    i++;
+    if(i>=Q.length){
+      alert(`Готово! 🎉\nВерно: ${ok}\nОшибки: ${err}`);
+      i=0; ok=0; err=0;
+    }
+    render();
+  }
+
+  function reset(){
+    i=0; ok=0; err=0;
+    render();
+  }
+
+  nextBtn.addEventListener('click', next);
+  resetBtn.addEventListener('click', reset);
+
+  loadBest();
+  render();
+})();
+
+/* =========================
+   9) BROWSER BAR SIM
+   ========================= */
+const Browser9 = (() => {
+  const taskEl = document.getElementById('c9_task');
+  const okEl = document.getElementById('c9_ok');
+  const errEl = document.getElementById('c9_err');
+  const progEl = document.getElementById('c9_prog');
+  const msgEl = document.getElementById('c9_msg');
+
+  const startBtn = document.getElementById('c9_start');
+  const nextBtn = document.getElementById('c9_next');
+  const resetBtn = document.getElementById('c9_reset');
+
+  const back = document.getElementById('c9_back');
+  const fwd = document.getElementById('c9_fwd');
+  const reload = document.getElementById('c9_reload');
+  const home = document.getElementById('c9_home');
+  const addr = document.getElementById('c9_addr');
+  const tabs = document.getElementById('c9_tabs');
+
+  let running=false, i=0, ok=0, err=0;
+
+  const TASKS = [
+    { t:"Нажми кнопку Назад", id:"back" },
+    { t:"Нажми кнопку Обновить", id:"reload" },
+    { t:"Кликни по адресной строке", id:"addr" },
+    { t:"Нажми Домой", id:"home" },
+    { t:"Нажми Вперёд", id:"fwd" },
+    { t:"Нажми Вкладки", id:"tabs" },
+    { t:"Снова нажми Адресную строку", id:"addr" },
+    { t:"Снова нажми Обновить", id:"reload" },
+  ];
+
+  function ui(){
+    taskEl.textContent = running ? TASKS[i].t : "—";
+    okEl.textContent = ok;
+    errEl.textContent = err;
+    progEl.textContent = running ? `${i+1}/${TASKS.length}` : `0/${TASKS.length}`;
+  }
+
+  function start(){
+    running=true; i=0; ok=0; err=0;
+    msgEl.textContent = "Выполняй задание сверху.";
+    ui();
+  }
+
+  function stop(silent){
+    running=false;
+    if(!silent) ui();
+  }
+
+  function reset(){
+    stop(true);
+    i=0; ok=0; err=0;
+    msgEl.textContent = "";
+    ui();
+  }
+
+  function next(){
+    if(!running) return;
+    i++;
+    if(i>=TASKS.length){
+      running=false;
+      ui();
+      alert(`Готово! 🎉\nВерно: ${ok}\nОшибки: ${err}`);
+      return;
+    }
+    msgEl.textContent = "Следующее задание…";
+    ui();
+  }
+
+  function hit(id){
+    if(!running) return;
+    const need = TASKS[i].id;
+    if(id === need){
+      ok++;
+      msgEl.textContent = "✅ Верно!";
+      ui();
+    }else{
+      err++;
+      msgEl.textContent = `❌ Не то. Нужно: ${need === "addr" ? "адресная строка" : need}`;
+      ui();
+    }
+  }
+
+  back.addEventListener('click', ()=>hit("back"));
+  fwd.addEventListener('click', ()=>hit("fwd"));
+  reload.addEventListener('click', ()=>hit("reload"));
+  home.addEventListener('click', ()=>hit("home"));
+  tabs.addEventListener('click', ()=>hit("tabs"));
+  addr.addEventListener('click', ()=>hit("addr"));
+
+  startBtn.addEventListener('click', start);
+  nextBtn.addEventListener('click', next);
+  resetBtn.addEventListener('click', reset);
+
+  ui();
+  return { stop, reset, start };
+})();
+
+/* =========================
+   10) PHISHING
+   ========================= */
+(() => {
+  const mailEl=document.getElementById('c10_mail');
+  const okEl=document.getElementById('c10_ok');
+  const errEl=document.getElementById('c10_err');
+  const nEl=document.getElementById('c10_n');
+  const statusEl=document.getElementById('c10_status');
+  const explain=document.getElementById('c10_explain');
+
+  const safeBtn=document.getElementById('c10_safe');
+  const phBtn=document.getElementById('c10_phish');
+  const nextBtn=document.getElementById('c10_next');
+  const resetBtn=document.getElementById('c10_reset');
+
+  let i=0, ok=0, err=0, answered=false;
+
+  const MAILS = [
+    { safe:true, from:"school@edu.local", subj:"Расписание занятий", body:"Привет! Завтра урок в 10:00. Если нужно — напиши учителю.", why:"Нет спешки, нет просьбы дать пароль/код."},
+    { safe:false, from:"support@paypaI.local", subj:"СРОЧНО: подтвердите пароль", body:"Аккаунт заблокирован. Срочно введите пароль, иначе всё удалим!", why:"Давление “срочно”, просьба пароля, подозрительный адрес (I вместо l)."},
+    { safe:true, from:"library@town.local", subj:"Книга готова к выдаче", body:"Здравствуйте! Ваша книга готова. Можно забрать до пятницы.", why:"Обычное письмо без странных просьб."},
+    { safe:false, from:"win-prize@free.local", subj:"Вы выиграли телефон!", body:"Нажмите и введите данные карты для доставки.", why:"Просят данные карты — опасно."},
+    { safe:false, from:"it-admin@school.local", subj:"Обновление: пришлите код", body:"Пришлите код из SMS. Нужно прямо сейчас.", why:"Никто не должен просить SMS-коды."},
+    { safe:true, from:"class@edu.local", subj:"Домашнее задание", body:"Задание: прочитать текст и ответить на 3 вопроса.", why:"Учебное письмо."},
+  ];
+
+  function ui(){
+    okEl.textContent = ok;
+    errEl.textContent = err;
+    nEl.textContent = `${i+1}/${MAILS.length}`;
+    statusEl.textContent = answered ? "Ответ принят" : "Ожидание";
+  }
+
+  function render(){
+    const m = MAILS[i];
+    mailEl.innerHTML = `
+      <div class="hdr">
+        <div>
+          <div class="subj">${m.subj}</div>
+          <div class="from">От: ${m.from}</div>
+        </div>
+        <div class="muted">Письмо #${i+1}</div>
+      </div>
+      <div class="body">${m.body}</div>
+      <div class="muted">Подумай: просят пароль/код? торопят? странный адрес?</div>
+    `;
+    answered=false;
+    explain.textContent = "Выбери: безопасно или подозрительно.";
+    ui();
+  }
+
+  function answer(isSafe){
+    if(answered) return;
+    answered=true;
+    const m = MAILS[i];
+    if(isSafe === m.safe){
+      ok++;
+      explain.textContent = "✅ Верно: " + m.why;
+    }else{
+      err++;
+      explain.textContent = "❌ Ошибка: " + m.why;
+    }
+    ui();
+  }
+
+  function next(){
+    i++;
+    if(i>=MAILS.length){
+      alert(`Готово! 🎉\nВерно: ${ok}\nОшибки: ${err}`);
+      i=0; ok=0; err=0;
+    }
+    render();
+  }
+
+  function reset(){
+    i=0; ok=0; err=0;
+    render();
+  }
+
+  safeBtn.addEventListener('click', ()=>answer(true));
+  phBtn.addEventListener('click', ()=>answer(false));
+  nextBtn.addEventListener('click', next);
+  resetBtn.addEventListener('click', reset);
+
+  render();
+})();
+
+/* start */
+showStage(0);
+</script>
+</body>
+</html>
